@@ -1,5 +1,7 @@
 # SUSTUM PQC Checker
 
+> **Early lab prototype — not production.** Detection is heuristic and incomplete; output is an inventory candidate, not evidence of runtime use or a complete estate inventory.
+
 Independent lab work by Ajay Salunkhe.
 
 Static indicators in source and dependency manifests → advisory mapping → CycloneDX-formatted JSON candidate.
