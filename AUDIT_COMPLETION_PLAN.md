@@ -1,0 +1,92 @@
+# SUSTUM PQC Checker — Audit and Completion Plan
+
+Audit date: 2026-12-02
+Working branch: `completion/sustum-product-research`
+Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and release/deployment paths.
+
+## 1. Confirmed repository state
+
+- Default branch is `main`; the working implementation is distributed across development branches and open PRs.
+- PR #3 (`fix/phase1-final` → `feature/reliable-pqc-cbom`) is open and unmerged.
+- PR #5 (`stage2-4-browser-native-clean` → `fix/phase1-final`) is open and unmerged; its branch has diverged from its base.
+- This completion branch starts from PR #5's head and isolates remediation. No changes have been made to `main`, no PR has been merged, and no deployment has been made.
+- The browser app is a separate Vite/TypeScript implementation. It does not upload source archives to the Flask API. The Flask prototype does upload ZIPs to a local service and extracts them to a temporary directory. These are two different operating modes and must be documented separately.
+
+## 2. Confirmed defects and fixes started
+
+### Browser SHA-1 rule
+
+- The SHA-1 detector in `web/src/scanner-core.ts` contained an unterminated non-capturing group. Vitest could not load `scanner-core.test.ts`.
+- Fixed the expression and added coverage for Node.js, Java, Python and Go spellings.
+- The first run then exposed a TypeScript test syntax error in the new test; simplified the cases to an explicitly typed tuple array.
+- On the next run, all three browser test files passed (15 tests at that run). The build then exposed a separate pre-existing syntax error in `web/src/scanner.worker.ts`.
+
+### ZIP directory path expression
+
+- `web/src/scanner.worker.ts` used an invalid trailing-slash regex in directory path normalization: `path.replace(/\\/$/, "")`.
+- Corrected it to remove a forward slash at the end of the already-normalized path: `path.replace(/\/$/, "")`.
+- CI for the latest commit is required to confirm this correction.
+
+### Python PQC comment false positives
+
+- `scanner.py::_scan_language_lines` performed PQC text-indicator matching on raw Python source. Since `_strip_source_comments` intentionally returns Python unchanged, comment-only mentions such as `# ML-KEM-768` could be reported as findings.
+- Added a tokenizer-based Python comment masker for this pass. It preserves string literals (which may contain provider/config algorithm identifiers) and line positions; malformed tokenization suppresses this text-only pass while the AST pass reports parse diagnostics.
+- Added regression tests for comment-only mentions and string-literal indicators.
+- The Python MVP workflow passed on the commit that included this change; rerun on the latest completion head is required.
+
+## 3. Architecture and code-review findings
+
+### Browser scanner
+
+- The worker has explicit archive/file/entry/aggregate limits, path checks, progress messages and cancellation by worker termination.
+- The documented limits are cooperative; JSZip still parses archive metadata in browser memory and the 30-second budget cannot interrupt a single synchronous or internal JSZip operation. Do not describe this as a hardened archive sandbox.
+- Scanner coverage is intentionally narrower than the Python engine. The browser app must not claim language parity or complete crypto discovery.
+- Comment masking is a lightweight lexer. Regex literals, nested template interpolation and language-specific raw string forms are not fully modelled; maintain false-positive/false-negative fixtures.
+- The worker inspects JSZip internal `_data` size metadata. This is version-coupled and must remain covered by hostile ZIP integration tests when JSZip is upgraded.
+- ZIP symlink detection currently checks numeric Unix permission metadata; verify behavior for string-form permission metadata and crafted ZIPs.
+- UTF-8 decoding is non-fatal. Invalid-encoding inputs can be replaced during decode; decide whether to emit a diagnostic or reject unsupported text encoding.
+- Browser downloads and rendering use DOM text nodes/textContent for findings, which avoids interpreting untrusted source snippets as HTML.
+
+### CBOM
+
+- Browser model uses CycloneDX 1.6 cryptographic asset components, native `cryptoProperties`, provenance properties, stable SHA-256-derived component references, sorted components and internal duplicate/dangling-reference checks.
+- Internal validation is not official schema validation. CI schema validation and an independent consumer import remain mandatory.
+- The Python Flask path uses a different, older CBOM generator. Its output schema validation is separate from semantic completeness and does not establish interoperability.
+- Stable component refs do not make the complete document byte-for-byte deterministic because the serial number and timestamp are generated per export.
+
+### Python engine and Flask API
+
+- Python analysis combines AST-based Python detection, bounded regex patterns for selected other languages, text indicators, manifest parsers and conservative advisory mapping.
+- The Python AST visitor is bounded, not a full call graph or general data-flow engine. Wrapper and alias handling should remain described as limited.
+- Some manifest formats have richer diagnostics than others. Requirements and Go manifest parsing need explicit malformed/unsupported-entry tests and diagnostics rather than silent omission.
+- Flask defaults to loopback binding and does not provide authentication/RBAC, tenant isolation, rate limiting, persistence or public-service hardening. Keep it local-only unless a separate threat model and deployment security work is completed.
+- ZIP extraction has file count, size, compression-ratio, path, duplicate and symlink checks. Add tests for malformed central directories, encrypted entries, truncated streams, special files and cleanup after partial extraction.
+
+## 4. Research validation gaps
+
+- The 61-case source-backed corpus is curated and provisional. Historical result TP=27, FP=0, FN=2, TN=22 is not production accuracy and has no independent second-reviewer sign-off.
+- Known missed cases: Go dot-imported RSA key generation and OpenSSL provider-based RSA key generation. Confirm current detector behavior on the exact completion commit and do not tune the frozen corpus during blind review.
+- Expand a separate held-out corpus to 100+ cases, include non-test application code, record per-language/per-API metrics, and keep ambiguous cases separate.
+- Independent reviewer must label source excerpts blind, record environment and exact commit, reproduce tests/evaluators, adjudicate disagreements, and sign an attributable report.
+- CBOM validation needs official CycloneDX 1.6 schema validation plus import/round-trip in at least one independent consumer, semantic checks and provenance review.
+
+## 5. Completion sequence and release gates
+
+1. Fix all current CI blockers; run Python tests/evaluators, browser tests, TypeScript build and official CBOM schema validation on the same commit.
+2. Add the npm lockfile and verify clean `npm ci`; review dependency changes and run dependency/security checks.
+3. Add browser integration tests using real generated ZIP fixtures: normal archive, duplicate normalized paths, traversal, symlink, malformed archive, encrypted archive, oversized archive, high compression ratio, invalid encoding and cancellation.
+4. Resolve Phase 1 / browser branch divergence deliberately. Reconcile PR #3 and PR #5; do not merge either based only on a green isolated test.
+5. Validate Python and browser results against a shared set of fixtures where the supported coverage overlaps. Document the intentional feature differences.
+6. Freeze the research corpus, commission blind second-reviewer validation, and create a separate held-out evaluation set.
+7. Verify CBOM output against official schema and an independent consumer; record exact tool versions and artifacts.
+8. Package local delivery (browser static build and/or local desktop wrapper only if selected after security review); test install, update, offline behavior and archive privacy claims.
+9. Deploy an online demo only as a static browser app with security headers, no source upload endpoint, no secrets, no persistent source storage, and a documented privacy statement. Keep Flask API off public hosting until separately hardened.
+10. Publish a release with exact scope, supported languages/API patterns, evidence labels, limitations, test logs, benchmark methodology and known issues. Keep `main` untouched until owner-approved release review.
+
+## 6. Current status
+
+- First remediation PR: open as PR #6; not merged.
+- Python MVP workflow: passed on an earlier completion commit; rerun latest head.
+- Browser CI: earlier run passed tests after regex fix but failed TypeScript build on the ZIP directory regex; the regex has since been corrected and latest CI is pending.
+- Build, official schema validation, hostile ZIP integration testing, independent CBOM interoperability and independent research validation remain unverified.
+- No production deployment or release-readiness claim is made.
