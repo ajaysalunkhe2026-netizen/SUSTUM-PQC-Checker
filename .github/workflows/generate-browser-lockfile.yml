@@ -8,6 +8,9 @@ on:
         required: true
         default: "completion/sustum-product-research"
         type: string
+  pull_request:
+    branches: ["stage2-4-browser-native-clean"]
+    paths: ["web/package.json", ".github/workflows/generate-browser-lockfile.yml"]
   push:
     branches: ["completion/sustum-product-research"]
     paths: ["web/package.json", ".github/workflows/generate-browser-lockfile.yml"]
@@ -28,7 +31,7 @@ jobs:
         id: target
         env:
           INPUT_BRANCH: ${{ inputs.target_branch }}
-          EVENT_BRANCH: ${{ github.ref_name }}
+          EVENT_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           TARGET_BRANCH="${INPUT_BRANCH:-$EVENT_BRANCH}"
           test "$TARGET_BRANCH" = "completion/sustum-product-research"
