@@ -15,7 +15,7 @@ beforeAll(async()=>{
 });
 afterAll(()=>{
   if(originalSelf)Object.defineProperty(globalThis,"self",originalSelf);
-  else delete (globalThis as typeof globalThis & {self?:unknown}).self;
+  else Reflect.deleteProperty(globalThis,"self");
   delete (globalThis as typeof globalThis & {__sustumMessages?:WorkerMessage[]}).__sustumMessages;
 });
 
