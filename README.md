@@ -47,7 +47,7 @@ The repository also contains a separate Python static-analysis prototype and Fla
 Requirements: Python 3.10+.
 
 ```bash
-git clone --branch stage2-4-browser-clean https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker.git
+git clone --branch stage2-4-browser-native-clean https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker.git
 cd SUSTUM-PQC-Checker
 python -m venv .venv
 # Windows PowerShell:
