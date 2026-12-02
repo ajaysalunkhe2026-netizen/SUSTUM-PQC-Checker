@@ -1,3 +1,4 @@
+
 {
   "schema_version": 1,
   "title": "SUSTUM source-backed real-world detection pilot",
@@ -90,7 +91,7 @@
       "source": "static EVP_PKEY *generate_rsa_key_long(OSSL_LIB_CTX *libctx, unsigned int bits)\n{\n    EVP_PKEY_CTX *genctx = NULL;\n    EVP_PKEY *pkey = NULL;\n    unsigned int primes = 2;\n\n    /* Create context using RSA algorithm. \"RSA-PSS\" could also be used here. */\n    genctx = EVP_PKEY_CTX_new_from_name(libctx, \"RSA\", propq);\n    if (genctx == NULL) {\n        fprintf(stderr, \"EVP_PKEY_CTX_new_from_name() failed\\n\");\n        goto cleanup;\n    }\n\n    /* Initialize context for key generation purposes. */\n    if (EVP_PKEY_keygen_init(genctx) <= 0) {\n        fprintf(stderr, \"EVP_PKEY_keygen_init() failed\\n\");\n",
       "expected_algorithm": "RSA",
       "expected_callsite_line": 8,
-      "expected_purpose": "Key generation",
+      "expected_purpose": "Key generation context",
       "provenance": {
         "repository": "openssl/openssl",
         "commit": "dffc5e3a5e65fe3fe9e8a610fbb4b8aff9332fdc",

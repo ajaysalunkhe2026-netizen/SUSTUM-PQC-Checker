@@ -1,4 +1,6 @@
-# Source-backed real-world detection pilot
+# Historical source-backed real-world detection pilot
+
+> Historical note: this document describes the original 9-case pilot. The expanded P1.1 corpus and current evaluation scope are documented in `P1_1_REAL_WORLD_BENCHMARK.md` and `INDEPENDENT_VALIDATION_HANDOFF.md`. Do not treat this historical pilot summary as the current evaluator specification.
 
 ## Purpose
 
@@ -13,23 +15,17 @@ This pilot supplements the hand-authored regression smoke corpus with short sour
 - The pilot is not a representative sample of production repositories and must not be described as real-world accuracy validation.
 - The corpus is intentionally small. The P1.1 target remains 50–100 source-backed cases, with a broader language and library mix and a second reviewer for labels.
 
-## What the evaluator measures
+## What the historical evaluator measured
 
-Run:
+The original pilot separated algorithm-presence, API-callsite and purpose observations in its handoff notes. The current `tests/evaluate_real_world.py` is narrower: it counts a positive case as detected when at least one API-level finding is emitted (and, when an expected algorithm field is present, filters by that algorithm). It records `purpose_match` for cases with an `expected_purpose`, but does not aggregate purpose accuracy into the headline precision/recall/F1 and does not verify that the finding line equals the original upstream callsite line.
+
+Run the current evaluator with:
 
 ```bash
 python tests/evaluate_real_world.py
 ```
 
-For positive cases it reports three distinct checks:
-
-1. **Algorithm case match:** did the scanner emit the expected algorithm anywhere in the excerpt?
-2. **Callsite match:** did it emit that algorithm at the expected API call line?
-3. **Purpose match:** did it classify the expected purpose, such as key generation?
-
-For negative cases, any finding counts as a false positive. This distinction matters: a scanner can mention the right algorithm because it saw an import or string while still failing to identify the actual operation or its purpose.
-
-The existing CI job prints these results as a diagnostic baseline. The pilot evaluator does not fail the workflow merely because a known scanner gap is exposed. Do not combine its metrics with the hand-authored 23-case smoke corpus.
+Do not claim callsite-line accuracy or purpose-classification accuracy from the headline binary metrics. Do not combine this historical 9-case baseline with the expanded 61-case P1.1 corpus.
 
 ## Provenance and licensing
 

@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ["web/**", ".github/workflows/browser-ci.yml"]
   push:
-    branches: ["stage2-4-browser-native-clean"]
+    branches: ["stage2-4-browser-native-clean", "completion/sustum-product-research"]
     paths: ["web/**", ".github/workflows/browser-ci.yml"]
 permissions:
   contents: read
@@ -23,11 +23,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+          cache: npm
+          cache-dependency-path: web/package.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - run: npx tsx scripts/generate-fixture.ts > /tmp/sustum-cbom.json
-      - run: curl -fsSL https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json -o /tmp/bom-1.6.schema.json
+      - run: curl -fsSL https://cyclonedx.org/schema/bom-1.6.schema.json -o /tmp/bom-1.6.schema.json
       - run: python -m pip install jsonschema
       - run: |
           python -c "import json,jsonschema; schema=json.load(open('/tmp/bom-1.6.schema.json')); bom=json.load(open('/tmp/sustum-cbom.json')); jsonschema.validate(bom,schema); print('Official CycloneDX 1.6 JSON Schema validation: PASS')"

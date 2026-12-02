@@ -1,3 +1,4 @@
+
 """Focused security and regression tests for Phase 1 scanner stabilization."""
 import io
 import os
@@ -28,7 +29,8 @@ class ScannerRegressionTests(unittest.TestCase):
 
     def test_line_comment_does_not_hide_following_crypto_call(self):
         findings = self._scan(
-            "// ordinary comment\ncrypto.generateKeyPairSync('rsa', {});\n", ".js"
+            "// ordinary comment\ncrypto.generateKeyPairSync('rsa', {});\n",
+            ".js",
         )
         self.assertTrue(any(x["algorithm"] == "RSA" for x in findings))
 
@@ -63,13 +65,37 @@ class ScannerRegressionTests(unittest.TestCase):
 
     def test_openssl_provider_rsa_context_is_detected(self):
         findings = self._scan(
-            'ctx = EVP_PKEY_CTX_new_from_name(NULL, "RSA", NULL);\n', ".c"
+            'ctx = EVP_PKEY_CTX_new_from_name(NULL, "RSA", NULL);\n',
+            ".c",
         )
-        self.assertTrue(any(x["algorithm"] == "RSA" for x in findings))
+        self.assertTrue(
+            any(
+                x["algorithm"] == "RSA"
+                and x["purpose"] == "Key generation context"
+                for x in findings
+            )
+        )
 
     def test_code_string_mentions_do_not_create_textual_crypto_finding(self):
         findings = self._scan('const message = "RSA-2048";\n', ".js")
         self.assertEqual(findings, [])
+
+    def test_python_comment_only_pqc_name_is_not_reported(self):
+        findings = self._scan(
+            "# ML-KEM-768 is mentioned only in a comment\nprint(1)\n",
+            ".py",
+        )
+        self.assertFalse(
+            any(x["algorithm"] == "PQC algorithm reference" for x in findings),
+            findings,
+        )
+
+    def test_python_string_pqc_identifier_remains_an_indicator(self):
+        findings = self._scan("algorithm = 'ML-KEM-768'\n", ".py")
+        self.assertTrue(
+            any(x["algorithm"] == "PQC algorithm reference" for x in findings),
+            findings,
+        )
 
     def test_findings_include_normalized_confidence_and_evidence(self):
         findings = self._scan("crypto.generateKeyPairSync('rsa', {});\n", ".js")
@@ -85,7 +111,9 @@ class ScannerRegressionTests(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(b"x" * (MAX_SOURCE_FILE_BYTES + 1))
             findings = scan_file(path, "large.js")
-        self.assertTrue(any(x["asset_type"] == "Scanner diagnostic" for x in findings))
+        self.assertTrue(
+            any(x["asset_type"] == "Scanner diagnostic" for x in findings)
+        )
 
     def test_directory_scanner_skips_symlink_files(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
@@ -106,7 +134,9 @@ class ScannerRegressionTests(unittest.TestCase):
                     handle.write("const value = 1;")
             with patch.object(scanner, "MAX_SCAN_FILES", 1):
                 findings = scan_directory(root)
-        self.assertTrue(any(x["algorithm"] == "Scan file-count limit reached" for x in findings))
+        self.assertTrue(
+            any(x["algorithm"] == "Scan file-count limit reached" for x in findings)
+        )
 
     def test_aggregate_byte_budget_emits_diagnostic(self):
         with tempfile.TemporaryDirectory() as root:
@@ -114,7 +144,9 @@ class ScannerRegressionTests(unittest.TestCase):
                 handle.write("const value = 1;")
             with patch.object(scanner, "MAX_TOTAL_SOURCE_BYTES", 1):
                 findings = scan_directory(root)
-        self.assertTrue(any(x["algorithm"] == "Scan byte budget reached" for x in findings))
+        self.assertTrue(
+            any(x["algorithm"] == "Scan byte budget reached" for x in findings)
+        )
 
     def test_wall_clock_budget_emits_diagnostic(self):
         with tempfile.TemporaryDirectory() as root:
@@ -122,14 +154,18 @@ class ScannerRegressionTests(unittest.TestCase):
                 handle.write("const value = 1;")
             with patch("scanner.time.monotonic", side_effect=[0.0, 61.0]):
                 findings = scan_directory(root)
-        self.assertTrue(any(x["algorithm"] == "Scan time budget reached" for x in findings))
+        self.assertTrue(
+            any(x["algorithm"] == "Scan time budget reached" for x in findings)
+        )
 
     def test_malformed_package_json_emits_diagnostic(self):
         with tempfile.TemporaryDirectory() as root:
             with open(os.path.join(root, "package.json"), "w", encoding="utf-8") as handle:
                 handle.write("[]")
             findings = scan_directory(root)
-        self.assertTrue(any(x["asset_type"] == "Scanner diagnostic" for x in findings))
+        self.assertTrue(
+            any(x["asset_type"] == "Scanner diagnostic" for x in findings)
+        )
 
 
 class ZipExtractionSecurityTests(unittest.TestCase):
@@ -181,6 +217,41 @@ class ZipExtractionSecurityTests(unittest.TestCase):
             with archive:
                 with self.assertRaises(ValueError):
                     safe_extract(archive, root)
+
+    def test_encrypted_entry_is_rejected_before_extraction(self):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.writestr("secret.py", "print('not extracted')")
+        raw = bytearray(stream.getvalue())
+        local = raw.find(bytes((0x50, 0x4b, 0x03, 0x04)))
+        central = raw.find(bytes((0x50, 0x4b, 0x01, 0x02)))
+        self.assertGreaterEqual(local, 0)
+        self.assertGreaterEqual(central, 0)
+        raw[local + 6] |= 0x01
+        raw[central + 8] |= 0x01
+        with tempfile.TemporaryDirectory() as root:
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                with self.assertRaisesRegex(ValueError, "Encrypted"):
+                    safe_extract(archive, root)
+            self.assertEqual(os.listdir(root), [])
+
+    def test_special_fifo_entry_is_rejected(self):
+        stream = io.BytesIO()
+        info = zipfile.ZipInfo("pipe")
+        info.create_system = 3
+        info.external_attr = (0o010644 << 16)
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr(info, "not a regular file")
+        stream.seek(0)
+        with tempfile.TemporaryDirectory() as root:
+            with zipfile.ZipFile(stream) as archive:
+                with self.assertRaisesRegex(ValueError, "special file"):
+                    safe_extract(archive, root)
+            self.assertEqual(os.listdir(root), [])
+
+    def test_malformed_zip_is_rejected_by_archive_reader(self):
+        with self.assertRaises(zipfile.BadZipFile):
+            zipfile.ZipFile(io.BytesIO(b"not a ZIP archive"))
 
 
 if __name__ == "__main__":

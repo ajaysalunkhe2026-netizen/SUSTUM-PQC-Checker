@@ -338,10 +338,33 @@ def _strip_source_comments(content, ext):
     return "".join(output)
 
 
+def _mask_python_comments(content):
+    """Mask Python COMMENT tokens while preserving strings and line positions."""
+    lines = content.splitlines(keepends=True)
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(content).readline):
+            if token.type != tokenize.COMMENT:
+                continue
+            (start_row, start_col), (end_row, end_col) = token.start, token.end
+            for row in range(start_row - 1, end_row):
+                chars = list(lines[row])
+                left = start_col if row == start_row - 1 else 0
+                right = end_col if row == end_row - 1 else len(chars)
+                for col in range(left, min(right, len(chars))):
+                    if chars[col] not in "\r\n":
+                        chars[col] = " "
+                lines[row] = "".join(chars)
+    except (tokenize.TokenError, IndentationError):
+        # The Python AST pass reports the parse problem; do not create findings
+        # from untrusted comment text when token boundaries cannot be trusted.
+        return "".join("\n" if char == "\n" else "\r" if char == "\r" else " " for char in content)
+    return "".join(lines)
+
+
 def _scan_language_lines(content, rel_path, ext):
     findings = []
     patterns = LANGUAGE_PATTERNS.get(ext, [])
-    clean_content = _strip_source_comments(content, ext)
+    clean_content = _mask_python_comments(content) if ext == ".py" else _strip_source_comments(content, ext)
     source_lines = clean_content.splitlines()
     aliases = {}
     if ext in {".js", ".ts"}:

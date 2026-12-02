@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SUSTUM: Python tests",
+      "type": "shell",
+      "command": "python -m pytest -q",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "SUSTUM: Detection benchmark",
+      "type": "shell",
+      "command": "python tests/evaluate_detection.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "SUSTUM: Source-backed benchmark",
+      "type": "shell",
+      "command": "python tests/evaluate_real_world.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "SUSTUM: Browser tests",
+      "type": "shell",
+      "command": "npm test",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": []
+    },
+    {
+      "label": "SUSTUM: Browser build",
+      "type": "shell",
+      "command": "npm run build",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -21,8 +21,8 @@ worker.onmessage=async(event:MessageEvent<ScanMessage>)=>{
   const seen=new Set<string>();
   for(const entry of allEntries){
    if(performance.now()-started>MAX_SCAN_MS)throw new Error("Scan exceeded the 30 second browser time budget.");
-   const raw=entry.unsafeOriginalName??entry.name,path=raw.replace(/\\/g,"/"),isDirectory=entry.dir,checkedPath=isDirectory?path.replace(/\\/$/,""):path,parts=checkedPath.split("/");
-   if(!checkedPath||checkedPath.startsWith("/")||/^[a-zA-Z]:/.test(checkedPath)||parts.includes("..")||checkedPath.includes("\0")||parts.some(p=>p==="")){diagnostics.push({code:"UNSAFE_PATH",message:"Absolute, traversal, or malformed archive path rejected.",file:path.slice(0,240)});continue;}
+   const raw=entry.unsafeOriginalName??entry.name,path=raw.replace(/\\/g,"/"),isDirectory=entry.dir,checkedPath=isDirectory?path.replace(/\/$/,""):path,parts=checkedPath.split("/");
+   if(!checkedPath||checkedPath.startsWith("/")||/^[a-zA-Z]:/.test(checkedPath)||parts.includes("..")||parts.includes(".")||checkedPath.includes("\0")||parts.some(p=>p==="")){diagnostics.push({code:"UNSAFE_PATH",message:"Absolute, traversal, or malformed archive path rejected.",file:path.slice(0,240)});continue;}
    const normalized=parts.join("/");
    if(seen.has(normalized)){diagnostics.push({code:"DUPLICATE_PATH",message:"Duplicate normalized archive path rejected.",file:normalized.slice(0,240)});continue;}
    seen.add(normalized);
@@ -42,7 +42,10 @@ worker.onmessage=async(event:MessageEvent<ScanMessage>)=>{
    if(bytes.byteLength>MAX_FILE){diagnostics.push({code:"FILE_LIMIT",message:"Actual extracted file size exceeds 2 MiB; entry skipped.",file:normalized.slice(0,240)});continue;}
    if(bytes.byteLength!==declared){diagnostics.push({code:"SIZE_MISMATCH",message:"Extracted size differs from ZIP metadata; entry skipped.",file:normalized.slice(0,240)});continue;}
    bytesScanned+=bytes.byteLength;if(bytesScanned>MAX_TOTAL)throw new Error("Candidate files exceed 50 MiB aggregate extracted data.");
-   const source=new TextDecoder("utf-8",{fatal:false}).decode(bytes);filesScanned++;
+   let source:string;
+   try{source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+   catch{diagnostics.push({code:"INVALID_UTF8",message:"Candidate file is not valid UTF-8; entry skipped instead of scanning replacement characters.",file:normalized.slice(0,240)});continue;}
+   filesScanned++;
    if(manifests.has(base))parseManifest(normalized,source,dependencies,diagnostics);
    if(sourceExt.has(ext))scanSource(normalized,source,findings);
    processed++;if(processed===1||processed%25===0)worker.postMessage({type:"progress",message:"Scanned "+processed+" candidate files; "+findings.length+" indicators found."});

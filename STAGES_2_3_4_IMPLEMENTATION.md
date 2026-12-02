@@ -34,15 +34,30 @@ Branch: `stage2-4-browser-native-clean`. Pull request: #5. Base: `fix/phase1-fin
 - JSON and CycloneDX 1.6 CBOM downloads are provided. CSV includes recommendations and neutralizes formula-leading cell values to reduce spreadsheet formula injection risk.
 - No compliance, exploitability or complete-inventory verdict is claimed.
 
-## Final verification and release gates
+## Verification status on the completion branch
 
-The owner asked to defer testing until the final pass. No tests, build, browser runtime checks or schema validation have been run by this implementation pass. Do not treat implementation as verified or production-ready until the following are completed:
+The original Stages 2–4 implementation was developed on `stage2-4-browser-native-clean` (PR #5). The remediation and verification pass is on `completion/sustum-product-research` (PR #6); these are separate branch identities.
 
-- Run `npm test` and `npm run build` on this exact branch (regression tests were added for the latest hardening). Recent GitHub Actions runs were created with a failed conclusion, but the available workflow-run inspection returned zero jobs, so the failure cause could not be established. Treat CI as unresolved, not passed.
-- Validate generated CBOM against the official CycloneDX 1.6 JSON Schema and at least one independent consumer.
-- Expand scanner accuracy testing against frozen and held-out source corpora; report precision/recall per supported language and keep ambiguous cases separate.
-- Test malformed/hostile ZIPs, cancellation during extraction, resource exhaustion, browser compatibility, accessibility and CSP.
-- Review the final diff and resolve the outstanding PR base-branch divergence before any merge.
-- Obtain explicit owner approval before merge or production deployment.
+Latest observed CI on completion head `fcb7d89620c8dddcb7c7dd17aa42c2da86064b17`:
 
-The candidate is not deployed to the production website.
+- Browser `npm ci`: PASS.
+- Browser Vitest: 36 tests across 4 files PASS, including 7 real ZIP worker integration tests.
+- TypeScript check and Vite production build: PASS.
+- CBOM fixture generation: PASS.
+- Official CycloneDX 1.6 JSON Schema validation: PASS.
+- Python unit/API suite: 73 tests PASS.
+- Labelled detection regression evaluator: PASS.
+- Source-backed real-world pilot evaluator: PASS.
+
+The browser integration fixtures exercise normal source scanning, traversal names, dot-segment aliases, Unix symlinks, high-compression-ratio files, malformed ZIP bytes and invalid UTF-8 entries. Python ZIP tests additionally exercise encrypted-entry rejection and unsupported FIFO special files. Automated browser UI cancellation testing and independent CBOM consumer round-trip remain open.
+
+## Remaining release gates
+
+- Reconcile PR #3 and PR #5 branch histories. Both currently report non-mergeable; PR #6 is a remediation branch based on the browser branch and is not a merge into `main`.
+- Freeze the research corpus, obtain blind independent reviewer sign-off, and evaluate on a separate held-out corpus. Existing curated evaluator results are regression evidence, not production accuracy.
+- Verify CBOM import/round-trip in an independent consumer; official schema validation establishes structural conformance only.
+- Complete browser UI cancellation and additional resource-boundary tests.
+- Package and test local delivery, including offline behavior and privacy claims.
+- Obtain explicit owner approval before any merge or production deployment.
+
+The candidate is not deployed to the production website and is not being described as production-ready.
