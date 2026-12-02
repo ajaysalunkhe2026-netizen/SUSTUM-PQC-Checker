@@ -62,6 +62,12 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 - Flask defaults to loopback binding and does not provide authentication/RBAC, tenant isolation, rate limiting, persistence or public-service hardening. Keep it local-only unless a separate threat model and deployment security work is completed.
 - ZIP extraction has file count, size, compression-ratio, path, duplicate and symlink checks. Add tests for malformed central directories, encrypted entries, truncated streams, special files and cleanup after partial extraction.
 
+### Additional artifact and metric findings
+
+- `report-cnsa.html` is a stale static report that displayed a “Go” decision and directly mapped RSA-2048 signature evidence to ML-DSA-87. This conflicts with the current `recommend.py` behavior, which deliberately requires manual review for RSA because key generation/signature/encryption purpose cannot be inferred safely. The artifact has been relabelled as a legacy, non-authoritative example; it must not be presented as current scanner output.
+- The source-backed evaluator uses API-finding presence and, where supplied, expected algorithm to calculate TP/FN. It records `purpose_match` per case but does not aggregate purpose accuracy into the headline precision/recall/F1. Research reporting must keep detection metrics separate from purpose-classification metrics.
+- The lockfile workflow currently hard-codes `stage2-4-browser-native-clean` as its only permitted target. It must be updated or safely rerun on the final integration branch when generating the committed npm lockfile.
+
 ## 4. Research validation gaps
 
 - The 61-case source-backed corpus is curated and provisional. Historical result TP=27, FP=0, FN=2, TN=22 is not production accuracy and has no independent second-reviewer sign-off.
