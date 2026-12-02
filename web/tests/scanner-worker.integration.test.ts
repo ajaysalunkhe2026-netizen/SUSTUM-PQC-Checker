@@ -4,14 +4,13 @@ import JSZip from "jszip";
 type WorkerMessage={type:string;message?:string;result?:{findings:{algorithm:string}[];diagnostics:{code:string}[];filesScanned:number}};
 type WorkerHarness={onmessage:((event:MessageEvent<{type:string;buffer:ArrayBuffer}>)=>void)|null;postMessage:(message:WorkerMessage)=>void};
 let harness:WorkerHarness;
-let workerModule:{};
 const originalSelf=Object.getOwnPropertyDescriptor(globalThis,"self");
 
 beforeAll(async()=>{
   const messages:WorkerMessage[]=[];
   harness={onmessage:null,postMessage:(message)=>{messages.push(message);}};
   Object.defineProperty(globalThis,"self",{configurable:true,value:harness});
-  workerModule=await import("../src/scanner.worker");
+  await import("../src/scanner.worker");
   (globalThis as typeof globalThis & {__sustumMessages?:WorkerMessage[]}).__sustumMessages=messages;
 });
 afterAll(()=>{
@@ -43,7 +42,7 @@ async function scan(buffer:ArrayBuffer):Promise<WorkerMessage>{
   harness.onmessage({data:{type:"scan",buffer}} as MessageEvent<{type:string;buffer:ArrayBuffer}>);
   await new Promise(resolve=>setTimeout(resolve,0));
   for(let attempt=0;attempt<200;attempt++){
-    const terminal=messages().findLast(message=>message.type==="complete"||message.type==="error");
+    const terminal=[...messages()].reverse().find(message=>message.type==="complete"||message.type==="error");
     if(terminal)return terminal;
     await new Promise(resolve=>setTimeout(resolve,5));
   }
