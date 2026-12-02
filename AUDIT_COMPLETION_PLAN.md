@@ -31,8 +31,7 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 
 - `scanner.py::_scan_language_lines` performed PQC text-indicator matching on raw Python source. Since `_strip_source_comments` intentionally returns Python unchanged, comment-only mentions such as `# ML-KEM-768` could be reported as findings.
 - Added a tokenizer-based Python comment masker for this pass. It preserves string literals (which may contain provider/config algorithm identifiers) and line positions; malformed tokenization suppresses this text-only pass while the AST pass reports parse diagnostics.
-- Added regression tests for comment-only mentions and string-literal indicators.
-- The Python MVP workflow passed on the commit that included this change; rerun on the latest completion head is required.
+- Added regression tests for comment-only mentions and string-literal indicators. A follow-up inspection found the test fixtures contained literal `\\n` text instead of actual line breaks, making the comment-only test weaker than intended. Corrected both fixtures to use actual newline escapes in the Python source; the latest commit must rerun the Python suite.
 
 ## 3. Architecture and code-review findings
 
@@ -66,7 +65,7 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 
 - `report-cnsa.html` is a stale static report that displayed a “Go” decision and directly mapped RSA-2048 signature evidence to ML-DSA-87. This conflicts with the current `recommend.py` behavior, which deliberately requires manual review for RSA because key generation/signature/encryption purpose cannot be inferred safely. The artifact has been relabelled as a legacy, non-authoritative example; it must not be presented as current scanner output.
 - The source-backed evaluator uses API-finding presence and, where supplied, expected algorithm to calculate TP/FN. It records `purpose_match` per case but does not aggregate purpose accuracy into the headline precision/recall/F1. Research reporting must keep detection metrics separate from purpose-classification metrics.
-- The lockfile workflow currently hard-codes `stage2-4-browser-native-clean` as its only permitted target. It must be updated or safely rerun on the final integration branch when generating the committed npm lockfile.
+- The lockfile workflow was updated to target this completion branch and to run for the completion PR as well as a branch push. Its generated `web/package-lock.json` has not yet been observed in the repository, so clean `npm ci` remains unverified. Browser CI cache setup was changed to use the committed `web/package.json` until the lockfile exists.
 
 ## 4. Research validation gaps
 
@@ -91,8 +90,10 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 
 ## 6. Current status
 
-- First remediation PR: open as PR #6; not merged.
-- Python MVP workflow: passed on an earlier completion commit; rerun latest head.
-- Browser CI: earlier run passed tests after regex fix but failed TypeScript build on the ZIP directory regex; the regex has since been corrected and latest CI is pending.
-- Build, official schema validation, hostile ZIP integration testing, independent CBOM interoperability and independent research validation remain unverified.
+- First remediation PR: open as PR #6; not merged. Latest working branch commits include VS Code handoff tasks, CI workflow corrections and a strengthened Python comment regression fixture.
+- Python MVP workflow: earlier run passed; a fresh run was observed in progress after the corrected newline fixture and must complete before the result is accepted.
+- Browser CI: latest observed run failed at `setup-node` because `cache-dependency-path` pointed to the not-yet-generated `web/package-lock.json`. Changed the cache input to the existing `web/package.json`; npm ci, browser tests, build and schema validation have not yet been observed passing after this correction.
+- Lockfile generation workflow now includes a pull-request trigger for the completion PR, but `web/package-lock.json` is still absent at the time of this audit update.
+- Hostile ZIP integration testing, independent CBOM interoperability and independent research validation remain unverified.
+- Branch history remains intentionally unreconciled: PR #3 and PR #5 diverge; PR #6 is still based on the browser branch, not a reconciled Python+browser integration base. Do not merge to `main` until a reviewed integration branch is created.
 - No production deployment or release-readiness claim is made.
