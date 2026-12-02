@@ -23,7 +23,7 @@ function messages():WorkerMessage[]{return (globalThis as typeof globalThis & {_
 async function archive(entries:Array<{name:string;data:string|Uint8Array;unixPermissions?:number}>):Promise<ArrayBuffer>{
   const zip=new JSZip();
   for(const entry of entries)zip.file(entry.name,entry.data,{unixPermissions:entry.unixPermissions});
-  return zip.generateAsync({type:"arraybuffer",compression:"DEFLATE",compressionOptions:{level:9}});
+  return zip.generateAsync({type:"arraybuffer",platform:"UNIX",compression:"DEFLATE",compressionOptions:{level:9}});
 }
 function patchName(buffer:ArrayBuffer,from:string,to:string):ArrayBuffer{
   if(from.length!==to.length)throw new Error("ZIP name patch must preserve byte length");
