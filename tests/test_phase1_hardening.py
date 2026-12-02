@@ -196,8 +196,8 @@ class ZipExtractionSecurityTests(unittest.TestCase):
         with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
             archive.writestr("secret.py", "print('not extracted')")
         raw = bytearray(stream.getvalue())
-        local = raw.find(b"PK\\x03\\x04")
-        central = raw.find(b"PK\\x01\\x02")
+        local = raw.find(bytes((0x50, 0x4b, 0x03, 0x04)))
+        central = raw.find(bytes((0x50, 0x4b, 0x01, 0x02)))
         self.assertGreaterEqual(local, 0)
         self.assertGreaterEqual(central, 0)
         raw[local + 6] |= 0x01
