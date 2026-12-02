@@ -22,7 +22,7 @@ worker.onmessage=async(event:MessageEvent<ScanMessage>)=>{
   for(const entry of allEntries){
    if(performance.now()-started>MAX_SCAN_MS)throw new Error("Scan exceeded the 30 second browser time budget.");
    const raw=entry.unsafeOriginalName??entry.name,path=raw.replace(/\\/g,"/"),isDirectory=entry.dir,checkedPath=isDirectory?path.replace(/\/$/,""):path,parts=checkedPath.split("/");
-   if(!checkedPath||checkedPath.startsWith("/")||/^[a-zA-Z]:/.test(checkedPath)||parts.includes("..")||checkedPath.includes("\0")||parts.some(p=>p==="")){diagnostics.push({code:"UNSAFE_PATH",message:"Absolute, traversal, or malformed archive path rejected.",file:path.slice(0,240)});continue;}
+   if(!checkedPath||checkedPath.startsWith("/")||/^[a-zA-Z]:/.test(checkedPath)||parts.includes("..")||parts.includes(".")||checkedPath.includes("\0")||parts.some(p=>p==="")){diagnostics.push({code:"UNSAFE_PATH",message:"Absolute, traversal, or malformed archive path rejected.",file:path.slice(0,240)});continue;}
    const normalized=parts.join("/");
    if(seen.has(normalized)){diagnostics.push({code:"DUPLICATE_PATH",message:"Duplicate normalized archive path rejected.",file:normalized.slice(0,240)});continue;}
    seen.add(normalized);
