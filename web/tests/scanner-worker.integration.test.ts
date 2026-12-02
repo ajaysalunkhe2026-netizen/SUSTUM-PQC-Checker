@@ -90,6 +90,13 @@ describe("browser ZIP scanner integration",()=>{
     expect(result.result?.filesScanned).toBe(0);
   });
 
+  it("skips invalid UTF-8 source bytes with an explicit diagnostic",async()=>{
+    const result=await scan(await archive([{name:"src/binary.js",data:new Uint8Array([0xff,0xfe,0xfa])}]));
+    expect(result.type).toBe("complete");
+    expect(result.result?.diagnostics.some(d=>d.code==="INVALID_UTF8")).toBe(true);
+    expect(result.result?.filesScanned).toBe(0);
+  });
+
   it("returns a structured error for malformed ZIP bytes",async()=>{
     const malformed=new Uint8Array([0,1,2,3,4,5,6,7]).buffer;
     const result=await scan(malformed);
