@@ -1,16 +1,24 @@
 # SUSTUM browser-native candidate
 
-## Local commands
+This is the browser-based TypeScript/Vite implementation. It is separate from the Python/Flask prototype at the repository root.
+
+## Local setup
+
+Requirements: Node.js and npm.
 
 ```bash
 cd web
-npm install
+npm ci
 npm test
 npm run build
 npm run dev
 ```
 
-ZIP extraction and analysis run in a dedicated Web Worker. The browser app does not call the Flask `/scan` endpoint and does not upload the selected archive. The 100 MiB archive-size preflight runs against the File metadata before `arrayBuffer()` allocates the archive in memory. The user can cancel an active scan; cancelling terminates the worker and restores file selection. File selection is locked during an active scan, and results retain the captured project filename.
+Use `npm ci` to install the committed lockfile reproducibly. The Vite development server prints its local URL.
+
+## Processing model
+
+ZIP extraction and analysis run in a dedicated Web Worker. The browser app does not call the Flask `/scan` endpoint and does not upload the selected archive. The 100 MiB archive-size preflight runs against File metadata before `arrayBuffer()` allocates the archive in memory. The user can cancel an active scan; cancelling terminates the worker and restores file selection. File selection is locked during an active scan, and results retain the captured project filename.
 
 ## Resource and archive safety boundaries
 
@@ -37,10 +45,10 @@ ZIP extraction and analysis run in a dedicated Web Worker. The browser app does 
 - Stable component references, application-to-component edges and internal duplicate/dangling-reference checks are implemented. A failed internal validation blocks the CBOM download.
 - Findings can be searched and filtered by confidence and algorithm. JSON, CSV and CycloneDX CBOM exports are available. CSV formula-leading values are neutralized.
 - Internal checks do not replace official JSON Schema validation or independent CBOM consumer interoperability; those remain release gates.
-- Direct browser dependencies are pinned in `package.json`, and `package-lock.json` is committed. Use `npm ci` for reproducible installation. Re-review the lockfile and dependency advisories when updating dependencies.
+- Direct browser dependencies are pinned in `package.json`, and `package-lock.json` is committed. Re-review the lockfile and dependency advisories when updating dependencies.
 
 ## Explicit exclusions
 
 No authentication, server persistence, remote TLS scanning, binary analysis, HSM discovery, runtime-loaded key discovery, remote-service discovery or complete package-manager dependency resolution. No compliance or exploitability verdict.
 
-This is a separate development candidate. It is not deployed to the production website.
+The browser demo is a lab prototype. Use only non-sensitive sample projects.
