@@ -71,6 +71,14 @@ class ScannerRegressionTests(unittest.TestCase):
         findings = self._scan('const message = "RSA-2048";\n', ".js")
         self.assertEqual(findings, [])
 
+    def test_python_comment_only_pqc_name_is_not_reported(self):
+        findings = self._scan("# ML-KEM-768 is mentioned only in a comment\\nprint(1)\\n", ".py")
+        self.assertFalse(any(x["algorithm"] == "PQC algorithm reference" for x in findings), findings)
+
+    def test_python_string_pqc_identifier_remains_an_indicator(self):
+        findings = self._scan("algorithm = 'ML-KEM-768'\\n", ".py")
+        self.assertTrue(any(x["algorithm"] == "PQC algorithm reference" for x in findings), findings)
+
     def test_findings_include_normalized_confidence_and_evidence(self):
         findings = self._scan("crypto.generateKeyPairSync('rsa', {});\n", ".js")
         rsa = next(x for x in findings if x["algorithm"] == "RSA")
