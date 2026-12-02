@@ -42,8 +42,10 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 - Scanner coverage is intentionally narrower than the Python engine. The browser app must not claim language parity or complete crypto discovery.
 - Comment masking is a lightweight lexer. Regex literals, nested template interpolation and language-specific raw string forms are not fully modelled; maintain false-positive/false-negative fixtures.
 - The worker inspects JSZip internal `_data` size metadata. This is version-coupled and must remain covered by hostile ZIP integration tests when JSZip is upgraded.
+- Added real ZIP worker integration tests for normal scanning, traversal, dot-segment aliases, Unix symlinks, high compression ratios, malformed ZIP bytes and invalid UTF-8 entries. JSZip's current wrapper does not expose the ZIP encryption flag to this worker, so encrypted-entry rejection is verified only in the Python extraction path.
 - ZIP symlink detection currently checks numeric Unix permission metadata; verify behavior for string-form permission metadata and crafted ZIPs.
-- UTF-8 decoding is non-fatal. Invalid-encoding inputs can be replaced during decode; decide whether to emit a diagnostic or reject unsupported text encoding.
+- Candidate source files are decoded with fatal UTF-8 handling. Invalid byte sequences are skipped with an `INVALID_UTF8` diagnostic instead of scanning replacement characters.
+- ZIP path segments containing `.` are rejected, preventing dot-segment aliases from bypassing canonical-path duplicate checks.
 - Browser downloads and rendering use DOM text nodes/textContent for findings, which avoids interpreting untrusted source snippets as HTML.
 
 ### CBOM
@@ -90,10 +92,13 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 
 ## 6. Current status
 
-- First remediation PR: open as PR #6; not merged. Latest working branch commits include VS Code handoff tasks, CI workflow corrections and a strengthened Python comment regression fixture.
-- Python MVP workflow: earlier run passed; a fresh run was observed in progress after the corrected newline fixture and must complete before the result is accepted.
-- Browser CI: latest observed run failed at `setup-node` because `cache-dependency-path` pointed to the not-yet-generated `web/package-lock.json`. Changed the cache input to the existing `web/package.json`; npm ci, browser tests, build and schema validation have not yet been observed passing after this correction.
-- Lockfile generation workflow now includes a pull-request trigger for the completion PR, but `web/package-lock.json` is still absent at the time of this audit update.
-- Hostile ZIP integration testing, independent CBOM interoperability and independent research validation remain unverified.
-- Branch history remains intentionally unreconciled: PR #3 and PR #5 diverge; PR #6 is still based on the browser branch, not a reconciled Python+browser integration base. Do not merge to `main` until a reviewed integration branch is created.
+- Completion PR #6 is open and unmerged. Its head is `completion/sustum-product-research` at `fcb7d89620c8dddcb7c7dd17aa42c2da86064b17`; base is `stage2-4-browser-native-clean`. PR #6 is currently reported mergeable, but it is not an integration into `main`.
+- Python CI on the exact head passed: 73 unit/API tests, labelled detection regression evaluator and source-backed real-world pilot evaluator.
+- Browser CI on the exact head passed: clean `npm ci`, 36 Vitest tests across four files (including seven real ZIP worker integration tests), TypeScript check, Vite production build, CBOM fixture generation and official CycloneDX 1.6 JSON Schema validation.
+- Lockfile generation workflow passed and `web/package-lock.json` is committed.
+- Python ZIP security tests cover traversal, duplicate normalized paths, symlinks, high compression ratio, encrypted entries, unsupported FIFO entries and malformed ZIP reader input. Browser integration tests cover valid archive scanning, traversal, dot-segment aliases, symlinks, high compression ratios, malformed ZIP bytes and invalid UTF-8 entries.
+- Browser cancellation is implemented by terminating the worker and restoring UI controls; automated end-to-end UI cancellation coverage remains pending. Browser encrypted-entry flag detection is not claimed because the JSZip wrapper does not expose it in the current implementation.
+- Official schema validation is now confirmed; independent CycloneDX consumer import/round-trip remains pending.
+- Research validation is still limited to the curated provisional corpus. Blind independent review and held-out evaluation remain pending; existing evaluator scores must not be presented as production accuracy.
+- Branch history remains intentionally unreconciled. PR #3 (`fix/phase1-final` → `feature/reliable-pqc-cbom`) and PR #5 (`stage2-4-browser-native-clean` → `fix/phase1-final`) are both open and currently report non-mergeable. PR #6 is based on PR #5's head. Do not merge any PR or change `main` until the conflicts and intended release sequence are reviewed.
 - No production deployment or release-readiness claim is made.
