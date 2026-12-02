@@ -66,6 +66,15 @@ describe("browser ZIP scanner integration",()=>{
     expect(result.result?.filesScanned).toBe(0);
   });
 
+  it("rejects dot-segment path aliases before extraction",async()=>{
+    const safe=await archive([{name:"safe.js",data:"const x = 1;"}]);
+    const hostile=patchName(safe,"safe.js","./xx.js");
+    const result=await scan(hostile);
+    expect(result.type).toBe("complete");
+    expect(result.result?.diagnostics.some(d=>d.code==="UNSAFE_PATH")).toBe(true);
+    expect(result.result?.filesScanned).toBe(0);
+  });
+
   it("rejects symbolic-link ZIP entries",async()=>{
     const result=await scan(await archive([{name:"link.js",data:"target",unixPermissions:0o120777}]));
     expect(result.type).toBe("complete");
