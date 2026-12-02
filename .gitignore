@@ -7,3 +7,16 @@ __pycache__/
 report.html
 test_repo.zip
 dummy_repo/
+# Browser application build and dependencies
+node_modules/
+web/node_modules/
+web/dist/
+
+# Local demo artifacts
+demo_report.html
+demo_cbom.json
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
