@@ -60,12 +60,13 @@ jobs:
         env:
           TARGET_BRANCH: ${{ steps.target.outputs.branch }}
         run: |
-          if git diff --quiet -- web/package-lock.json; then
-            echo "package-lock.json is already up to date."
+          if git ls-files --error-unmatch web/package-lock.json >/dev/null 2>&1 && git diff --quiet -- web/package-lock.json; then
+            echo "Tracked package-lock.json is already up to date."
             exit 0
           fi
+          test -s web/package-lock.json
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add web/package-lock.json
           git commit -m "chore(web): add reproducible npm lockfile"
           git push origin "HEAD:$TARGET_BRANCH"
