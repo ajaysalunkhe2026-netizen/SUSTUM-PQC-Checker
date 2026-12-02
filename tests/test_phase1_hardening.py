@@ -191,5 +191,41 @@ class ZipExtractionSecurityTests(unittest.TestCase):
                     safe_extract(archive, root)
 
 
+    def test_encrypted_entry_is_rejected_before_extraction(self):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.writestr("secret.py", "print('not extracted')")
+        raw = bytearray(stream.getvalue())
+        local = raw.find(b"PK\\x03\\x04")
+        central = raw.find(b"PK\\x01\\x02")
+        self.assertGreaterEqual(local, 0)
+        self.assertGreaterEqual(central, 0)
+        raw[local + 6] |= 0x01
+        raw[central + 8] |= 0x01
+        with tempfile.TemporaryDirectory() as root:
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                with self.assertRaisesRegex(ValueError, "Encrypted"):
+                    safe_extract(archive, root)
+            self.assertEqual(os.listdir(root), [])
+
+    def test_special_fifo_entry_is_rejected(self):
+        stream = io.BytesIO()
+        info = zipfile.ZipInfo("pipe")
+        info.create_system = 3
+        info.external_attr = (0o010644 << 16)
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr(info, "not a regular file")
+        stream.seek(0)
+        with tempfile.TemporaryDirectory() as root:
+            with zipfile.ZipFile(stream) as archive:
+                with self.assertRaisesRegex(ValueError, "special file"):
+                    safe_extract(archive, root)
+            self.assertEqual(os.listdir(root), [])
+
+    def test_malformed_zip_is_rejected_by_archive_reader(self):
+        with self.assertRaises(zipfile.BadZipFile):
+            zipfile.ZipFile(io.BytesIO(b"not a ZIP archive"))
+
+
 if __name__ == "__main__":
     unittest.main()
