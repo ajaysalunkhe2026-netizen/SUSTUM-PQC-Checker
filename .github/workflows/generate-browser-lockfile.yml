@@ -6,14 +6,17 @@ on:
       target_branch:
         description: "Development branch to update"
         required: true
-        default: "stage2-4-browser-native-clean"
+        default: "completion/sustum-product-research"
         type: string
+  push:
+    branches: ["completion/sustum-product-research"]
+    paths: ["web/package.json", ".github/workflows/generate-browser-lockfile.yml"]
 
 permissions:
   contents: write
 
 concurrency:
-  group: generate-lockfile-${{ inputs.target_branch }}
+  group: generate-lockfile-${{ inputs.target_branch || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -21,15 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Validate target branch
+      - name: Select and validate target branch
+        id: target
         env:
-          TARGET_BRANCH: ${{ inputs.target_branch }}
+          INPUT_BRANCH: ${{ inputs.target_branch }}
+          EVENT_BRANCH: ${{ github.ref_name }}
         run: |
-          test "$TARGET_BRANCH" = "stage2-4-browser-native-clean"
+          TARGET_BRANCH="${INPUT_BRANCH:-$EVENT_BRANCH}"
+          test "$TARGET_BRANCH" = "completion/sustum-product-research"
+          echo "branch=$TARGET_BRANCH" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_branch }}
+          ref: ${{ steps.target.outputs.branch }}
           persist-credentials: true
 
       - uses: actions/setup-node@v4
@@ -48,7 +55,7 @@ jobs:
 
       - name: Commit lockfile to the development branch
         env:
-          TARGET_BRANCH: ${{ inputs.target_branch }}
+          TARGET_BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           if git diff --quiet -- web/package-lock.json; then
             echo "package-lock.json is already up to date."
