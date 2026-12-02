@@ -51,7 +51,7 @@ async function scan(buffer:ArrayBuffer):Promise<WorkerMessage>{
 
 describe("browser ZIP scanner integration",()=>{
   it("scans a real ZIP and reports source indicators",async()=>{
-    const result=await scan(await archive([{name:"src/crypto.js",data:'const kem = "ML-KEM-768";\ncrypto.generateKeyPairSync("rsa", {});'}]));
+    const result=await scan(await archive([{name:"src/crypto.js",data:'const kem = mlkem768.encapsulate(publicKey);\ncrypto.generateKeyPairSync("rsa", {});'}]));
     expect(result.type).toBe("complete");
     expect(result.result?.filesScanned).toBe(1);
     expect(result.result?.findings.map(f=>f.algorithm)).toEqual(expect.arrayContaining(["ML-KEM","RSA"]));
