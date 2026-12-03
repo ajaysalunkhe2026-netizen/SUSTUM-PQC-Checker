@@ -10,12 +10,14 @@ SUSTUM explores static cryptographic-indicator discovery, dependency inventory a
   <a href="https://sustum-pqc-checker.vercel.app">Open the browser demo</a> ·
   <a href="web/README.md">Browser documentation</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
-  <a href="FEATURE_STATUS.md">Feature status and limitations</a>
+  <a href="FEATURE_STATUS.md">Feature status and limitations</a> ·
+  <a href="SECURITY.md">Security policy</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of conduct</a>
 </p>
 
 ## What you can try today
 
-The maintained browser-native candidate is in the `stage2-4-browser-native-clean` development line and is deployed at the demo link above.
+**Canonical development branch: `stage2-4-browser-native-clean`.** Open pull requests against this branch. The GitHub default branch may still be `main` during the transition; `main` is a legacy landing branch and is not the active implementation target. The maintained browser-native candidate is deployed at the demo link above.
 
 - Select a project ZIP for local browser-side extraction and analysis in a Web Worker. The browser app does not send the selected archive to the Flask `/scan` endpoint.
 - Inspect supported cryptographic indicators and heuristic findings.
@@ -78,7 +80,7 @@ See [FEATURE_STATUS.md](FEATURE_STATUS.md) for the implemented / limited / not-s
 
 - Use only non-sensitive sample projects while evaluating the public browser demo.
 - Do not upload cryptographic keys, credentials, tokens, private source code or other secrets.
-- Browser-side archive limits reduce some risks but do not constitute a hardened archive sandbox or hard OS-level CPU/memory isolation.
+- Browser-side archive limits reduce some risks but do not constitute a hardened archive sandbox or hard OS-level CPU/memory isolation. The current JSZip worker does not claim encrypted-ZIP flag rejection; encrypted-entry rejection is covered only by the Python extraction path.
 - The Python/Flask service has no authentication, authorization, tenant isolation, rate limiting or public-deployment hardening.
 - Report suspected vulnerabilities privately to the project maintainer rather than publishing exploit details in an issue.
 
