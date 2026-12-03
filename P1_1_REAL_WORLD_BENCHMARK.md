@@ -81,12 +81,32 @@ python tests/evaluate_real_world.py
 
 The existing GitHub Actions workflow runs both evaluators after the unit/API test suite.
 
+## Latest CI re-run on the contributor-readiness candidate
+
+A fresh GitHub Actions run executed both evaluators on contributor-readiness commit `50b651b90f4b9accc5aeb278403255f4c4b51312` (the same scanner/test source tree later merged as documentation-only commit `3b7334907130df075edfac0ad8030e3fffae3836`). The source-backed evaluator reported:
+
+| Measure | Result |
+|---|---:|
+| Total cases | 61 |
+| Positive API-use cases | 29 |
+| Negative controls | 22 |
+| Ambiguous cases (excluded) | 10 |
+| True positives | 29 |
+| False positives | 0 |
+| False negatives | 0 |
+| True negatives | 22 |
+| Precision | 1.000 |
+| Recall | 1.000 |
+| F1 | 1.000 |
+
+This is a reproducible CI regression result on the curated corpus at the stated commit, not production accuracy, statistical generalization, or independent validation. The independent blind second review remains outstanding. The CI job also completed the unit/API tests and the labelled detection evaluator successfully.
+
 ## Current interpretation
 
 - Baseline at `fa95e903`: 27 TP, 0 FP, 2 FN, 22 TN.
 - Later Phase 1 regression run at `bf40d4fe`: 29 TP, 0 FP, 0 FN, 22 TN, as reported in `PHASE1_STABILIZATION.md`.
 - The later result is a regression result on the same curated corpus after detector changes; it is not an independent benchmark, a held-out test, or production accuracy.
-- Before publishing a single current headline metric, rerun both evaluators from a clean checkout of the exact candidate commit and preserve the raw output as a CI artifact. Independent blind second-review remains outstanding.
+- Before publishing a metric for any later code-changing commit, rerun both evaluators from a clean checkout of that exact candidate commit and preserve the raw output as a CI artifact. Independent blind second-review remains outstanding.
 
 ## Recommended next action
 
