@@ -12,7 +12,7 @@ Not an estate inventory. Not a compliance certificate. Not a production security
 
 The GitHub default branch is currently `main`, which contains an older implementation and is not the maintained prototype baseline.
 
-The current development source of truth is **`stage2-4-browser-native-clean`**. Switch to that branch before following its implementation documentation:
+**Contributor starting point:** use [`CONTRIBUTING.md`](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/blob/docs/contributor-ready/CONTRIBUTING.md) and [`FEATURE_STATUS.md`](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/blob/docs/contributor-ready/FEATURE_STATUS.md). The canonical development target is **`stage2-4-browser-native-clean`**. Open pull requests against that branch unless a maintainer directs otherwise. `main` is a legacy landing branch, not the maintained implementation. Switch to the maintained branch before following implementation instructions:
 
 ```bash
 git clone --branch stage2-4-browser-native-clean https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker.git
