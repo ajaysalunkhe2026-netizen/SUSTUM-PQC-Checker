@@ -1,4 +1,4 @@
-# Independent Validation Handoff — SUSTUM PQC Checker
+> **Validation handoff template / historical plan.** This is not evidence that independent validation has been completed. No independent second-review sign-off is claimed unless a separately attributable report is linked here. Use `FEATURE_STATUS.md` for current status.\n\n# Independent Validation Handoff — SUSTUM PQC Checker
 
 **Purpose:** provide an external reviewer with a reproducible, bounded validation package for the current development candidate.
 

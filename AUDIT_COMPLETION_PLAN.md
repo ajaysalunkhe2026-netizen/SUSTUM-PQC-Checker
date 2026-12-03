@@ -1,3 +1,5 @@
+> **Historical audit snapshot:** This document records the state of `completion/sustum-product-research` at the audit commit/time below. Its PR numbers, branch state, merge statements and deployment statements are historical—not current repository status. For current contributor instructions use `README.md`, `CONTRIBUTING.md` and `FEATURE_STATUS.md`. The benchmark's 0.931 recall result is the pre-remediation baseline; the later Phase 1 report records 1.000 recall on its exact earlier commit. Neither is a current-head metric until rerun on the exact candidate SHA.
+
 # SUSTUM PQC Checker — Audit and Completion Plan
 
 Audit date: 2026-12-02
@@ -71,7 +73,7 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 
 ## 4. Research validation gaps
 
-- The 61-case source-backed corpus is curated and provisional. Historical result TP=27, FP=0, FN=2, TN=22 is not production accuracy and has no independent second-reviewer sign-off.
+- The 61-case source-backed corpus is curated and provisional. The pre-remediation baseline was TP=27, FP=0, FN=2, TN=22; the later Phase 1 regression report records TP=29, FP=0, FN=0, TN=22 on a different exact commit. These are commit-scoped regression results, not production accuracy, and neither has independent second-reviewer sign-off. Rerun the evaluator on the candidate SHA before publishing a current metric.
 - Known missed cases: Go dot-imported RSA key generation and OpenSSL provider-based RSA key generation. Confirm current detector behavior on the exact completion commit and do not tune the frozen corpus during blind review.
 - Expand a separate held-out corpus to 100+ cases, include non-test application code, record per-language/per-API metrics, and keep ambiguous cases separate.
 - Independent reviewer must label source excerpts blind, record environment and exact commit, reproduce tests/evaluators, adjudicate disagreements, and sign an attributable report.
@@ -90,7 +92,7 @@ Scope: Python/Flask engine, browser-native candidate, tests, CI, CBOM, and relea
 9. Deploy an online demo only as a static browser app with security headers, no source upload endpoint, no secrets, no persistent source storage, and a documented privacy statement. Keep Flask API off public hosting until separately hardened.
 10. Publish a release with exact scope, supported languages/API patterns, evidence labels, limitations, test logs, benchmark methodology and known issues. Keep `main` untouched until owner-approved release review.
 
-## 6. Current status
+## 6. Status at the time of this historical audit (not current)
 
 - Completion PR #6 is open and unmerged. Its head is `completion/sustum-product-research` at `fcb7d89620c8dddcb7c7dd17aa42c2da86064b17`; base is `stage2-4-browser-native-clean`. PR #6 is currently reported mergeable, but it is not an integration into `main`.
 - Python CI on the exact head passed: 73 unit/API tests, labelled detection regression evaluator and source-backed real-world pilot evaluator.

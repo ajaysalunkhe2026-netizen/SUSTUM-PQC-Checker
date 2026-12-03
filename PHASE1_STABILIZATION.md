@@ -1,4 +1,4 @@
-# Phase 1 — Engine Stabilization
+# Phase 1 — Engine Stabilization\n\n> **Historical validation snapshot:** The metrics below belong to the exact commit and CI run stated in this document. They are not a claim about every later branch head. The later `P1_1_REAL_WORLD_BENCHMARK.md` baseline is explicitly distinguished from this post-fix run; use a fresh run on the candidate SHA before publishing current metrics.
 
 **Status:** Implemented on `fix/phase1-final`  
 **Review PR:** #3 — targets `feature/reliable-pqc-cbom`; does not target `main`.

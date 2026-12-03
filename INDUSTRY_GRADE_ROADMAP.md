@@ -1,4 +1,4 @@
-# Industry-grade CBOM engineering plan
+> **Planning document — not a delivery status report.** Items and branch references below describe proposed work at the time of writing. For current implemented scope, limitations and validation state, use `FEATURE_STATUS.md` and the root `README.md`.\n\n# Industry-grade CBOM engineering plan
 
 **Status:** Architecture audit recorded; Phase 1 dependency-inventory foundation implemented, with parser diagnostics and npm lockfile edge-case fixes added in the focused engineering sprint.
 **Working branch:** `feature/reliable-pqc-cbom`
