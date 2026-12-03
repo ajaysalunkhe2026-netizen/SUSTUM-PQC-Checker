@@ -1,4 +1,4 @@
-# Stages 2–4 implementation record
+ > **Historical implementation record:** This document records work from an earlier branch/phase. It is not the current branch, release status, or contributor entry point. Use the root `README.md`, `FEATURE_STATUS.md`, and `CONTRIBUTING.md` for current instructions. Exact branch/PR references below are historical unless independently re-verified.\n\n# Stages 2–4 implementation record
 
 Branch: `stage2-4-browser-native-clean`. Pull request: #5. Base: `fix/phase1-final`. No merge or deployment has been performed.
 
