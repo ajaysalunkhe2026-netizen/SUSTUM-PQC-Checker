@@ -4,6 +4,13 @@ Thank you for considering a contribution. SUSTUM is an early-stage, evidence-dri
 
 Project initiated and technically led by **Ajay Salunkhe**.
 
+## Project governance and help
+
+- Read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before participating.
+- Read [SECURITY.md](SECURITY.md) before reporting a suspected vulnerability. Use GitHub private vulnerability reporting where enabled; do not post exploit details publicly.
+- The canonical development target is `stage2-4-browser-native-clean`. Open pull requests against that branch unless a maintainer explicitly directs otherwise. `main` is a legacy landing/transition branch.
+- Pick a scoped task from the repository Issues tab. Issues labelled `good first issue` are intended for first-time contributors; confirm interest in the issue before starting substantial work.
+
 ## Before you start
 
 1. Read the root [README](README.md) and [feature status / limitations](FEATURE_STATUS.md).
@@ -18,7 +25,7 @@ Project initiated and technically led by **Ajay Salunkhe**.
 - Use synthetic, public or otherwise non-sensitive sample projects.
 - Never include private keys, credentials, tokens, customer source code or production secrets in issues, tests, fixtures or pull requests.
 - Do not submit malware or archives designed to harm other users.
-- For a suspected security vulnerability, contact the maintainer privately rather than publishing exploit details.
+- For a suspected security vulnerability, follow [SECURITY.md](SECURITY.md) and use private reporting rather than publishing exploit details.
 
 ## Browser development setup
 
