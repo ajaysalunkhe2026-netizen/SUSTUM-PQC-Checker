@@ -24,12 +24,12 @@ npm --version
 git clone https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker.git
 cd SUSTUM-PQC-Checker
 git fetch origin
-git switch completion/sustum-product-research
+git switch stage2-4-browser-native-clean
 git pull --ff-only
 code .
 ```
 
-Do not switch to `main` for this verification; the current work is on the named completion branch.
+The maintained development branch is `stage2-4-browser-native-clean`. `main` is a legacy landing branch; follow the repository root README for the current contributor route.
 
 ## 3. Python engine checks
 
@@ -45,7 +45,7 @@ pip install -r requirements.txt
 Run tests and evaluators:
 
 ```powershell
-python -m pytest -q
+python -m unittest discover -v
 python tests/evaluate_detection.py
 python tests/evaluate_real_world.py
 ```
