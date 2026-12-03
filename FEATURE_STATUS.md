@@ -7,7 +7,7 @@ This page describes the current documented scope. It is not a guarantee of detec
 | Area | Current status | Important boundary |
 |---|---|---|
 | ZIP input and local analysis | Implemented | Runs in a Web Worker; browser does not call Flask `/scan` or upload the selected archive |
-| Archive controls | Implemented with limits | Limits reduce risk; JSZip central-directory parsing is not a hardened sandbox or hard OS-level resource limit |
+| Archive controls | Implemented with limits | Limits reduce risk; JSZip central-directory parsing is not a hardened sandbox or hard OS-level resource limit. Browser encrypted-entry rejection is not claimed; Python extraction has encrypted-entry rejection tests |
 | Cryptographic indicators | Partial / heuristic | Selected ML-KEM, ML-DSA, SLH-DSA and other documented patterns only; no complete language coverage |
 | Dependency inventory | Partial | Basic support for package.json, requirements.txt and go.mod; no complete package-manager resolution |
 | Findings search and filtering | Implemented | Findings are static indicators, not runtime proof |
