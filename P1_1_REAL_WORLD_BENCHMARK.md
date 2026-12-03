@@ -1,6 +1,6 @@
 # P1.1 — Source-backed real-world detection benchmark
 
-**Status:** First benchmark implementation complete; independent second-review sign-off remains outstanding.  
+**Status:** Historical baseline snapshot; superseded by the later Phase 1 regression run documented in `PHASE1_STABILIZATION.md`. Independent second-review sign-off remains outstanding.  
 **Evaluated branch:** `feature/reliable-pqc-cbom`  
 **Evaluation commit:** `fa95e9035e694095c4d1286815a5dd18764ac46a`  
 **CI run:** [42554779069](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/actions/runs/42554779069)
@@ -22,9 +22,9 @@ Repositories sampled:
 - `bcgit/bc-java`
 - `openssl/openssl`
 
-## Latest measured result
+## Historical baseline result (not the current post-fix result)
 
-The GitHub Actions evaluator ran against commit `fa95e903` and completed successfully.
+The GitHub Actions evaluator ran against commit `fa95e903` and completed successfully. This is the pre-remediation baseline, not the later detector state. The subsequent Phase 1 run on `bf40d4fe` reports 29 TP, 0 FP, 0 FN and 22 TN on the 61-case corpus. Treat each result as tied to its exact commit; do not combine them into one timeless headline.
 
 | Measure | Result |
 |---|---:|
@@ -80,6 +80,13 @@ python tests/evaluate_real_world.py
 ```
 
 The existing GitHub Actions workflow runs both evaluators after the unit/API test suite.
+
+## Current interpretation
+
+- Baseline at `fa95e903`: 27 TP, 0 FP, 2 FN, 22 TN.
+- Later Phase 1 regression run at `bf40d4fe`: 29 TP, 0 FP, 0 FN, 22 TN, as reported in `PHASE1_STABILIZATION.md`.
+- The later result is a regression result on the same curated corpus after detector changes; it is not an independent benchmark, a held-out test, or production accuracy.
+- Before publishing a single current headline metric, rerun both evaluators from a clean checkout of the exact candidate commit and preserve the raw output as a CI artifact. Independent blind second-review remains outstanding.
 
 ## Recommended next action
 
