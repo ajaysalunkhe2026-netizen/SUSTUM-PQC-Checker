@@ -21,7 +21,8 @@ root.innerHTML=[
 <article class="contribute-card"><h3>Where we want to go</h3><ul><li>Broader, evidence-backed cryptographic discovery</li><li>More reliable inventory and CBOM interoperability</li><li>Independent benchmark and security validation</li><li>Useful, reproducible PQC migration assessment</li></ul></article>
 </div>
 <div class="contribute-next"><div><h3>Your first contribution</h3><ol><li>Explore the repository and current feature limits.</li><li>Choose a scoped issue, especially one marked <strong>good first issue</strong>.</li><li>Discuss your approach in the issue before making larger changes.</li><li>Open a pull request targeting <code>stage2-4-browser-native-clean</code>.</li></ol><p class="contribute-note">This is an evolving lab prototype. Findings are heuristic and require human review; do not upload sensitive code, secrets or production data to the live demo.</p></div><div class="contribute-actions"><a class="contribute-primary" href="https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues" target="_blank" rel="noopener noreferrer">Explore contribution issues ↗</a><a href="https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker" target="_blank" rel="noopener noreferrer">View GitHub repository ↗</a><a href="https://sustum-pqc-checker.vercel.app" target="_blank" rel="noopener noreferrer">Open live demo ↗</a></div></div>
-</section>`<footer>SUSTUM · Local-first browser scanner · Review every finding before migration or compliance decisions.</footer>'
+</section>`,
+'<footer>SUSTUM · Local-first browser scanner · Review every finding before migration or compliance decisions.</footer>'
 ].join("");
 
 const $=<T extends HTMLElement>(id:string):T=>{
