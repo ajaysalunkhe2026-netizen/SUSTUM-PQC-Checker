@@ -63,6 +63,18 @@ python tests/evaluate_real_world.py
 
 Run the Python dashboard/API locally with `python app.py`; it listens on `http://127.0.0.1:5050`. Do not expose this unauthenticated prototype publicly.
 
+## Starter tasks
+
+These scoped issues are open for contributors:
+
+- [Go dot-import detection fixtures](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/9)
+- [Browser comment-masking regression cases](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/10)
+- [Malformed requirements.txt diagnostics](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/11)
+- [Blind second review of the 61-case corpus](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/12)
+- [Independent CycloneDX consumer validation](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/13)
+- [Browser hostile/encrypted ZIP behavior tests](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/14)
+- [Clean-checkout contributor smoke test](https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker/issues/15)
+
 ## What makes a useful contribution?
 
 ### Detection changes
