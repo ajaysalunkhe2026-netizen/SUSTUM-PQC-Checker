@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a reproducible defect in the browser or Python prototype
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic, non-sensitive examples only. Never attach secrets, private keys, credentials or customer source."
+  - type: dropdown
+    id: implementation
+    attributes:
+      label: Implementation
+      options:
+        - Browser-native (web/)
+        - Python / Flask
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA
+      description: Exact commit tested
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python/Node versions and relevant browser/runtime versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps using a synthetic or public fixture
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Remove tokens, paths containing personal data and sensitive source
+    validations:
+      required: false
