@@ -52,3 +52,6 @@ ZIP extraction and analysis run in a dedicated Web Worker. The browser app does 
 No authentication, server persistence, remote TLS scanning, binary analysis, HSM discovery, runtime-loaded key discovery, remote-service discovery or complete package-manager dependency resolution. No compliance or exploitability verdict.
 
 The browser demo is a lab prototype. Use only non-sensitive sample projects.
+
+
+**Encrypted archives and resource limits:** The current JSZip wrapper does not expose the encrypted-entry flag, so browser encrypted-ZIP rejection is not claimed. Time and size checks are cooperative application-level checks, not hard OS-enforced resource limits.
