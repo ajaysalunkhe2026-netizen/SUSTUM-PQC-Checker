@@ -1,0 +1,51 @@
+name: Detection case / missed indicator
+description: Submit a source-backed positive, negative or ambiguous detector fixture
+title: "[Detection]: "
+labels: ["detection", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Provide public source references pinned to an immutable commit where possible. Do not submit proprietary code."
+  - type: dropdown
+    id: label
+    attributes:
+      label: Expected case label
+      options:
+        - Positive API-use indicator
+        - Negative control
+        - Ambiguous / manual review
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and file type
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: API / algorithm / pattern
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Immutable source URL and line range
+      description: Include upstream repository and commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Label rationale and expected operation/purpose
+      description: Explain why the excerpt supports this label; do not infer runtime reachability
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Sanitized minimal fixture
+      description: Public or synthetic excerpt only
+    validations:
+      required: false
