@@ -45,7 +45,7 @@ pip install -r requirements.txt
 Run tests and evaluators:
 
 ```powershell
-python -m unittest discover -v
+python -m unittest discover -s tests -v
 python tests/evaluate_detection.py
 python tests/evaluate_real_world.py
 ```
