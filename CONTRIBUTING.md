@@ -63,6 +63,43 @@ python tests/evaluate_real_world.py
 
 Run the Python dashboard/API locally with `python app.py`; it listens on `http://127.0.0.1:5050`. Do not expose this unauthenticated prototype publicly.
 
+## Clean-checkout contributor smoke test
+
+Run this end-to-end sequence from a clean clone of `stage2-4-browser-native-clean` to verify both the Python scanner and the browser-native app:
+
+```bash
+git clone --branch stage2-4-browser-native-clean https://github.com/ajaysalunkhe2026-netizen/SUSTUM-PQC-Checker.git
+cd SUSTUM-PQC-Checker
+git rev-parse HEAD
+python --version
+node -v
+npm -v
+
+# Python verification
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python tests/evaluate_detection.py
+python tests/evaluate_real_world.py
+
+# Browser verification
+cd web
+npm ci
+npm test
+npm run build
+cd ..
+```
+
+### Verified clean-checkout baseline
+
+- **Commit SHA:** `17d7ce8b14267d13b69785fc9ed4a9f5fe0c2e6c`
+- **Environment:** Windows, Python `3.13.3`, Node.js `v24.12.0`, npm `11.6.2`
+- **Measured results:**
+  - `unittest`: 73 tests ran, 72 passed, 1 platform-skipped (`test_directory_scanner_skips_symlink_files` on Windows)
+  - `evaluate_detection.py`: 23 cases (`tp=12`, `tn=10`, `ambiguous=1`, `precision=1.0`, `recall=1.0`, `f1=1.0`)
+  - `evaluate_real_world.py`: 61 cases (`tp=29`, `tn=22`, `ambiguous=10`, `precision=1.0`, `recall=1.0`, `f1=1.0`)
+  - Browser (`web/`): 4 test files (36 tests) passed via Vitest; production bundle built via `tsc --noEmit && vite build`
+
 ## Starter tasks
 
 These scoped issues are open for contributors:
