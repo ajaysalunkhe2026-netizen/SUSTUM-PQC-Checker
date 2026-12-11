@@ -39,6 +39,17 @@ PATTERNS = [
     }
 ]
 
+GO_DOT_IMPORT_API = {
+    "rsa": [
+        (re.compile(r"\bGenerateKey\s*\("), "RSA", "Key generation", True),
+        (re.compile(r"\b(?:SignPSS|SignPKCS1v15|VerifyPSS|VerifyPKCS1v15)\s*\("), "RSA", "Signature", True),
+    ],
+    "ecdsa": [(re.compile(r"\bGenerateKey\s*\("), "ECDSA", "Key generation / signature", True)],
+    "ecdh": [(re.compile(r"\bX(?:25519|448)\s*\("), "ECDH", "Key exchange", True)],
+    "sha1": [(re.compile(r"\bNew\s*\("), "SHA-1", "Hash", False)],
+    "sha256": [(re.compile(r"\bNew\s*\("), "SHA-256", "Hash", False)],
+}
+
 def scan_file(filepath):
     findings = []
     ext = os.path.splitext(filepath)[1].lower()
@@ -61,6 +72,13 @@ def scan_file(filepath):
         except SyntaxError:
             pass
 
+    dot_imports = set()
+    if ext == ".go":
+        for raw in lines:
+            m = re.search(r"""^(?:import\s+)?\.\s*["']crypto/(rsa|ecdsa|ecdh|sha1|sha256)["']""", raw.strip())
+            if m:
+                dot_imports.add(m.group(1))
+
     for idx, line in enumerate(lines, 1):
         stripped = line.strip()
         
@@ -70,6 +88,23 @@ def scan_file(filepath):
             continue
         if ext in [".env", ".yaml", ".yml"] and stripped.startswith("#"):
             continue
+
+        if ext == ".go" and dot_imports:
+            for pkg in dot_imports:
+                for pattern, algo, purpose, vulnerable in GO_DOT_IMPORT_API[pkg]:
+                    if pattern.search(line):
+                        findings.append({
+                            "location": f"{rel_path}:{idx}",
+                            "asset_type": "Algorithm",
+                            "algorithm": algo,
+                            "key_size": "2048" if algo == "RSA" else "Unknown",
+                            "purpose": purpose,
+                            "protocol": "-",
+                            "library": f"crypto/{pkg} (dot import)",
+                            "vulnerable": vulnerable,
+                            "confidence": "Confirmed (Go dot-import API call)",
+                            "notes": f"Detected dot-imported crypto/{pkg} API call."
+                        })
 
         for p in PATTERNS:
             match = p["regex"].search(line)
