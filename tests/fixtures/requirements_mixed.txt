@@ -1,0 +1,28 @@
+# this is a comment
+requests==2.31.0
+flask>=2.0,<3.0
+uvicorn~=0.20.0
+Django!=3.0
+plainpkg
+
+# editable installs
+-e git+https://github.com/example/mypkg.git#egg=mypkg
+-e .
+
+# include/constraint directives
+-r other.txt
+-c constraints.txt
+
+# URL / VCS references
+somepkg @ https://example.com/somepkg-1.0.zip
+mypackage @ git+https://github.com/example/mypackage.git@v1.0#egg=mypackage
+https://example.com/bare-1.0-py3-none-any.whl
+
+# markers
+pywin32==306; sys_platform == "win32"
+
+# malformed specifiers / entries
+badpkg===
+pkg==
+=broken
+!!!

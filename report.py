@@ -29,7 +29,7 @@ def render_report(name, guideline, items, decision, reason, impact_data):
                 "version": i.get("key_size", "unknown"),
                 "scope": i.get("purpose"),
                 "vulnerable_to_quantum": i.get("vulnerable", False)
-            } for i in items
+            } for i in items if i.get("asset_type") == "Dependency" or (i.get("library") and i.get("library") != "-")
         ]
     }
     sbom_json_str = json.dumps(sbom_payload, indent=2)
